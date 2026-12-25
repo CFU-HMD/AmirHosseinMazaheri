@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فرم ارزیابی روان‌خوانی، پایه سوم</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+  label.field { display: block; font-weight: 600; font-size: .9rem; }
+  input[type=text], input[type=number], textarea {
+    width: 100%; margin-top: 4px; padding: 9px 12px; font: inherit; color: var(--text);
+    background: #fff; border: 1px solid #cdd4df; border-radius: 10px;
+  }
+  textarea { min-height: 90px; resize: vertical; }
+  .item { border: 0; border-top: 1px solid var(--line); margin: 0; padding: 16px 0; min-width: 0; }
+  .item:first-of-type { border-top: 0; padding-top: 0; }
+  .item legend { float: right; width: 100%; padding: 0; font-weight: 700; }
+  .item p { clear: both; margin: 0 0 8px; font-size: .9rem; }
+  .scale { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .scale label { display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 6px; border: 1px solid var(--line); border-radius: 10px; font-size: .84rem; cursor: pointer; }
+  .scale label:has(:checked) { background: var(--accent-soft); border-color: var(--accent); font-weight: 700; }
+  input[type=radio] { accent-color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: right; padding: 9px 6px; border-bottom: 1px solid var(--line); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  button { font: inherit; font-weight: 700; padding: 10px 22px; border-radius: 12px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+  button[type=reset] { background: #fff; color: var(--accent); }
+  @media (max-width: 600px) { .scale { grid-template-columns: 1fr 1fr; } }
+  @media print {
+    body { background: #fff; font-size: 11px; line-height: 1.6; }
+    .page-shell { width: 100%; }
+    .page-intro { padding: 12px 0 0; }
+    .actions { display: none; }
+    .text-card { box-shadow: none; overflow: visible; padding: 12px; }
+    .item, table, .section-heading { break-inside: avoid; }
+    .section-heading { break-after: avoid; }
+    .item { padding: 7px 0; }
+    .content-section { margin: 12px 0; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="page-shell">
+  <header class="site-header">
+    <span class="brand"><span class="brand-mark">ر</span>مهارت روان‌خوانی</span>
+    <span class="header-note">کاربرگ پایه سوم ابتدایی</span>
+  </header>
+
+  <main>
+    <div class="page-intro">
+      <h1>فرم ارزیابی کارآگاه کوچک</h1>
+      <p class="lead">آموزگار یا والدین پس از انجام هر تمرین، سطح عملکرد دانش‌آموز را انتخاب کنند. تمرینِ انجام‌نشده را خالی بگذارید.</p>
+    </div>
+
+    <form id="form">
+      <section class="content-section text-card">
+        <div class="fields">
+          <label class="field">نام و نام خانوادگی<input type="text"></label>
+          <label class="field">کلاس و مدرسه<input type="text"></label>
+          <label class="field">نام ارزیاب<input type="text"></label>
+          <label class="field">تاریخ ارزیابی<input type="text" placeholder="۱۴۰۵/۱۰/۰۴"></label>
+        </div>
+      </section>
+
+      <div id="sections"></div>
+
+      <section class="content-section">
+        <div class="section-heading"><span class="section-icon">∑</span><h2>جمع‌بندی</h2></div>
+        <div class="text-card">
+          <table>
+            <thead><tr><th>مهارت</th><th>تمرین‌های ثبت‌شده</th><th>سطح</th></tr></thead>
+            <tbody id="summary" aria-live="polite"></tbody>
+          </table>
+          <div class="fields" style="margin-top:18px">
+            <label class="field">نقاط قوت<textarea></textarea></label>
+            <label class="field">نیازمند تمرین بیشتر<textarea></textarea></label>
+            <label class="field">پیشنهاد به خانواده یا آموزگار<textarea></textarea></label>
+          </div>
+          <div class="fields" style="margin-top:18px">
+            <p>امضای آموزگار:</p><p>امضای والدین:</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="button" onclick="window.print()">چاپ یا ذخیره PDF</button>
+        <button type="reset">پاک کردن فرم</button>
+      </div>
+    </form>
+  </main>
+
+  <footer class="site-footer">
+    <span>طراح کاربرگ: امیرحسین مظاهری</span>
+    <span>استاد راهنما: آزاد محمدی</span>
+  </footer>
+</div>
+
+<script>
+const levels = ['نیاز به تلاش بیشتر', 'قابل قبول', 'خوب', 'خیلی خوب'];
+// [شماره تمرین، عنوان، معیار ارزیابی]
+const groups = [
+  ['آگاهی آوایی و واژه‌شناسی', [
+    [1, 'کارآگاه واژه‌ها', 'صدای اول کلمه‌ها را می‌شنود و رمز را درست می‌سازد.'],
+    [2, 'کلمه رو بخش کن', 'کلمه‌ها را درست می‌نویسد و بخش می‌کند.'],
+    [3, 'ذره‌بین رو بردار', 'کلمه‌های آغازشده با «م» و پایان‌یافته با «ن» را می‌یابد.'],
+    [6, 'درس بدون نقطه', 'کلمه‌ها را تشخیص می‌دهد و درست نقطه‌گذاری می‌کند.'],
+    [10, 'قطار کلمات', 'با حرف پایانی هر کلمه، کلمه بعدی را می‌سازد.']
+  ]],
+  ['دقت دیداری، شنیداری و تمرکز', [
+    [4, 'چشم عقابی', 'با نگاه به نقطه مرکزی، عددهای اطراف را می‌خواند.'],
+    [5, 'یک، دو، سه', 'با شنیدن «سرد» و «گرم» کارت درست را بالا می‌برد (هر کدام ۵ بار).'],
+    [7, 'هزارتو', 'مسیر را با دقت و بدون رها کردن کار پیدا می‌کند.'],
+    [8, 'شمارش کلمات', 'هنگام خواندن، کلمه‌ها را درست می‌شمارد (گنجشک ۶، آواز ۵).'],
+    [12, 'مأموریت ویژه', 'در بازی‌ها قانون را رعایت می‌کند و تمرکز خود را نگه می‌دارد.']
+  ]],
+  ['دقت، سرعت و لحن خواندن', [
+    [9, 'جمله‌های گم‌شده', 'علامت درست می‌گذارد و جمله را با لحن مناسب آن می‌خواند.'],
+    [11, 'در نقش بازیگر', 'متن را درست، سپس سریع‌تر و با لحن شخصیت‌ها می‌خواند.'],
+    [18, 'استودیوی گویندگی', 'شمرده و واضح، با تأکید، مکث و لحن مناسب می‌خواند.'],
+    [19, 'ترفندهای تندخوانی', 'ترفندها را به کار می‌برد بدون آنکه دقت خواندنش کم شود.']
+  ]],
+  ['درک مطلب و بیان', [
+    [13, 'جمله‌های به‌هم‌ریخته', 'جمله‌ها را به ترتیب معنایی درست می‌چیند (ب، د، هـ، الف، ج).'],
+    [14, 'بازگویی', 'به پرسش‌ها پاسخ می‌دهد و متن را با جمله‌های خودش بازگو می‌کند.'],
+    [15, 'نامه برای کارآگاه', '«چه کسی، کجا، چه کرد» را می‌یابد و دست‌کم ۸ پرسش از ۱۰ را درست پاسخ می‌دهد.'],
+    [16, 'حدس و آزمایش', 'جای خالی را حدس می‌زند و حدس خود را با متن می‌سنجد.'],
+    [17, 'کارآگاه احساسات', 'احساس هر متن را تشخیص می‌دهد و نام می‌برد.'],
+    [20, 'حالا تو بنویس', 'داستانی با جمله‌های روشن و مرتبط می‌نویسد.']
+  ]]
+];
+
+const fa = n => n.toLocaleString('fa-IR');
+document.getElementById('sections').innerHTML = groups.map(([name, items], g) => `
+  <section class="content-section">
+    <div class="section-heading"><span class="section-icon">${fa(g + 1)}</span><h2>${name}</h2></div>
+    <div class="text-card">
+      ${items.map(([n, title, text]) => `
+      <fieldset class="item">
+        <legend>تمرین ${fa(n)}: ${title}</legend>
+        <p>${text}</p>
+        <div class="scale">${levels.map((l, i) => `<label><input type="radio" name="e${n}" data-g="${g}" value="${i + 1}">${l}</label>`).join('')}</div>
+      </fieldset>`).join('')}
+      ${g === 2 ? `<div class="fields">
+        <label class="field">زمان خواندن اول، تمرین ۱۱ (ثانیه)<input type="number" min="0"></label>
+        <label class="field">زمان خواندن دوم (ثانیه)<input type="number" min="0"></label>
+        <label class="field">تعداد خطای خواندن<input type="number" min="0"></label>
+      </div>` : ''}
+    </div>
+  </section>`).join('');
+
+const form = document.getElementById('form');
+function row(name, values, total) {
+  const avg = values.reduce((a, b) => a + b, 0) / values.length;
+  const level = values.length ? levels[Math.round(avg) - 1] : 'ثبت نشده';
+  return `<tr><td>${name}</td><td>${fa(values.length)} از ${fa(total)}</td><td>${level}</td></tr>`;
+}
+function update() {
+  const checked = [...form.querySelectorAll('input[type=radio]:checked')];
+  document.getElementById('summary').innerHTML =
+    groups.map(([name, items], g) => row(name, checked.filter(c => +c.dataset.g === g).map(c => +c.value), items.length)).join('') +
+    row('<strong>ارزیابی کلی</strong>', checked.map(c => +c.value), 20);
+}
+form.addEventListener('change', update);
+form.addEventListener('reset', () => setTimeout(update));
+update();
+</script>
+</body>
+</html>
