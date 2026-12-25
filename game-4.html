@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حدس کلمه</title>
+<meta name="claude:search" content="بازی حدس کلمهٔ فارسی. بازیکن با انتخاب حرف‌ها و کمک گرفتن از دستهٔ کلمه، واژهٔ پنهان را پیدا می‌کند.">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fdf0ec;--ink:#3a1f1a;--card:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#211412;--ink:#fbe9e4;--card:#362320}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#211412;--ink:#fbe9e4;--card:#362320}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;text-align:center}
+main{max-width:440px;margin:auto;padding:16px}
+#word{display:flex;justify-content:center;gap:6px;margin:18px 0;font-size:28px;font-weight:700}
+#word span{width:38px;height:48px;border-bottom:4px solid currentColor}
+#keys{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+button{font:inherit;font-size:18px;color:var(--ink);background:var(--card);border:1px solid #c98779;border-radius:8px;padding:7px 0;cursor:pointer}
+button.ok{background:#2f8f5b;color:#fff}button.no{opacity:.3}
+#n{margin-top:14px;padding:8px 16px}
+#msg{min-height:3em;font-weight:700;line-height:1.8}
+</style>
+</head>
+<body>
+<main>
+<h1>حدس کلمه</h1>
+<p id="hint"></p>
+<p id="lives" aria-live="polite"></p>
+<div id="word"></div>
+<p id="msg" aria-live="polite"></p>
+<div id="keys"></div>
+<button id="n">کلمهٔ تازه</button>
+<button id="help" style="margin-top:14px;padding:8px 16px">یک حرف کمکم کن</button>
+</main>
+<script>
+const W={'میوه':'پرتقال هندوانه گیلاس زردآلو انار شلیل خرمالو انگور','حیوان':'پلنگ زرافه خرگوش سنجاب دلفین عقاب روباه لاکپشت','وسیلهٔ خانه':'یخچال صندلی قاشق بشقاب آینه پنجره چراغ جارو','طبیعت':'آبشار جنگل کویر دریاچه رودخانه آتشفشان ستاره','شغل':'پزشک معلم نانوا خلبان نجار کشاورز پرستار'};
+const list=Object.entries(W).flatMap(([c,s])=>s.split(' ').map(w=>[c,w]));
+const $=id=>document.getElementById(id);
+let cat,word,used,lives,last;
+const done=()=>!lives||[...word].every(l=>used.has(l));
+function fresh(){
+  do[cat,word]=list[Math.random()*list.length|0];while(word===last);
+  last=word;used=new Set;lives=10;used.add(word[0]);used.add(word[word.length-1]);draw();
+}
+function guess(l){
+  if(done()||used.has(l))return;
+  used.add(l);if(!word.includes(l))lives--;draw();
+}
+function draw(){
+  $('hint').textContent='دسته: '+cat;
+  $('lives').textContent='🌸'.repeat(lives)+'🥀'.repeat(10-lives);
+  $('lives').setAttribute('aria-label',`${lives} فرصت باقی مانده`);
+  $('word').innerHTML=[...word].map(l=>`<span>${used.has(l)||!lives?l:''}</span>`).join('');
+  $('msg').textContent=!done()?'یک حرف انتخاب کن.':lives?`آفرین! کلمه «${word}» بود.`:`فرصت‌ها تمام شد. کلمه «${word}» بود.`;
+  [...$('keys').children].forEach(b=>b.className=used.has(b.textContent)?(word.includes(b.textContent)?'ok':'no'):'');
+}
+for(const l of 'آابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی'){
+  const b=document.createElement('button');b.textContent=l;b.onclick=()=>guess(l);$('keys').append(b);
+}
+addEventListener('keydown',e=>{if(e.key.length===1&&'آابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی'.includes(e.key))guess(e.key)});
+$('n').onclick=fresh;
+$('help').onclick=()=>{const l=[...word].find(c=>!used.has(c));if(l)guess(l)};
+fresh();
+</script>
+</body>
+</html>
