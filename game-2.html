@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>برگ و قطره</title>
+<meta name="claude:search" content="برگ و قطره یک معمای منطقی شش در شش است. بازیکن خانه‌ها را با برگ یا قطره پر می‌کند و علامت‌های برابر و ضربدر را رعایت می‌کند.">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef2e6;--ink:#1f2b1d;--cell:#fff;--line:#a9b89c;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#151d14;--ink:#eef2e6;--cell:#243022;--line:#53664c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#151d14;--ink:#eef2e6;--cell:#243022;--line:#53664c}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;text-align:center}
+main{max-width:400px;margin:auto;padding:16px}
+h1{margin:0}p{line-height:1.8}
+#g{direction:ltr;display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.c{font:26px sans-serif;aspect-ratio:1;border:1px solid var(--line);border-radius:10px;background:var(--cell);color:var(--ink);position:relative;padding:0}
+.c.f{background:var(--line)}.c.bad{outline:3px solid #d8343f}
+.c b{position:absolute;z-index:1;font-size:15px;line-height:14px;width:14px;background:var(--bg);border-radius:50%;pointer-events:none}
+.h{right:-12px;top:calc(50% - 7px)}.v{bottom:-12px;left:calc(50% - 7px)}
+button.a{font:inherit;color:var(--ink);background:var(--cell);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:12px 4px}
+#msg{min-height:2em;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>برگ و قطره</h1>
+<p>هر ردیف و ستون ۳ برگ و ۳ قطره دارد. بیش از دو نماد یکسان کنار هم نباشد. «=» یعنی یکسان و «×» یعنی متفاوت.</p>
+<div id="g"></div>
+<p id="msg" aria-live="polite"></p>
+<button class="a" id="reset">از اول</button>
+<button class="a" id="next">معمای تازه</button>
+</main>
+<script>
+const S=['','🍃','💧'],g=document.getElementById('g');
+let cells,fixed,rules,sol;
+const shuffle=a=>{for(let i=a.length;--i>0;){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const lines=[];
+for(let i=0;i<6;i++){lines.push([0,1,2,3,4,5].map(j=>i*6+j));lines.push([0,1,2,3,4,5].map(j=>j*6+i))}
+function errors(s){
+  const bad=new Set();
+  for(const l of lines){
+    for(const v of [1,2]){const m=l.filter(i=>s[i]===v);if(m.length>3)m.forEach(i=>bad.add(i))}
+    for(let k=0;k<4;k++){const t=l.slice(k,k+3);if(s[t[0]]&&t.every(i=>s[i]===s[t[0]]))t.forEach(i=>bad.add(i))}
+  }
+  for(const [a,b,eq] of rules)if(s[a]&&s[b]&&(s[a]===s[b])!==eq){bad.add(a);bad.add(b)}
+  return bad;
+}
+function solve(s,limit,out){
+  const i=s.indexOf(0);
+  if(i<0){out.push(s.slice());return}
+  for(const v of shuffle([1,2])){
+    s[i]=v;
+    if(!errors(s).size)solve(s,limit,out);
+    s[i]=0;
+    if(out.length>=limit)return;
+  }
+}
+const unique=s=>{const o=[];solve(s.slice(),2,o);return o.length===1};
+function fresh(){
+  rules=[];const o=[];solve(Array(36).fill(0),1,o);sol=o[0];
+  const pairs=[];
+  for(let i=0;i<36;i++){if(i%6<5)pairs.push([i,i+1]);if(i<30)pairs.push([i,i+6])}
+  rules=shuffle(pairs).slice(0,9).map(([a,b])=>[a,b,sol[a]===sol[b]]);
+  const s=sol.slice();
+  for(const i of shuffle([...s.keys()])){const v=s[i];s[i]=0;if(!unique(s))s[i]=v}
+  fixed=s;reset();
+}
+function reset(){cells=fixed.slice();draw()}
+function draw(focus){
+  const bad=errors(cells);g.innerHTML='';
+  cells.forEach((v,i)=>{
+    const c=document.createElement('button');
+    c.className='c'+(fixed[i]?' f':'')+(bad.has(i)?' bad':'');
+    c.textContent=S[v];
+    c.setAttribute('aria-label',`ردیف ${(i/6|0)+1} ستون ${i%6+1}: ${['خالی','برگ','قطره'][v]}`);
+    for(const [a,b,eq] of rules)if(a===i)c.insertAdjacentHTML('beforeend',`<b class="${b===a+1?'h':'v'}">${eq?'=':'×'}</b>`);
+    c.onclick=()=>{if(!fixed[i]){cells[i]=(cells[i]+1)%3;draw(i)}};
+    g.append(c);
+  });
+  if(focus!==undefined)g.children[focus].focus();
+  document.getElementById('msg').textContent=cells.every(x=>x)&&!bad.size?'آفرین! معما حل شد.':'';
+}
+document.getElementById('reset').onclick=reset;
+document.getElementById('next').onclick=fresh;
+fresh();
+</script>
+</body>
+</html>
